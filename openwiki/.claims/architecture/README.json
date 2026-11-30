@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:9a00b31b47ab761f4426ee7d891150a3640f7c95769b67e06d54489fe2ad10d2",
+  "claims": [
+    {
+      "id": "claim_c1dee170086b4d8b9a876d40da0c45bc",
+      "statement": "内核按消费者分三段：host 负责把外部请求翻成一次世界推进并翻回帧，rules 用 Lua 只通过 world.* 触碰世界，world 负责列存状态、推进、随机流、快照与哈希。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-sandbox/src/lib.rs",
+          "version": "repo-file-v1:sha256:6c9f13aeef34cf11240d67d293443a661e9bbadc9398d740b88ebfcd02836c41"
+        },
+        {
+          "resource": "repo://crates/ygg-sim/src/lib.rs",
+          "version": "repo-file-v1:sha256:1e14c0539397fa8e3f6c388d5ea5751c9f3059665b7ba916ac50f98d28760b82"
+        }
+      ]
+    },
+    {
+      "id": "claim_95c09a3657e7465ba532c0cb4b271afc",
+      "statement": "段归属的判定法是「换掉宿主引擎这段代码要不要改」：要改的属于 host，不改的属于 rules 或 world。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-host/src/session.rs",
+          "version": "repo-file-v1:sha256:6115f6ac52d7e2a0c8b2779f5124a4a62b793463a6e91045cc59ff1544f8efab"
+        },
+        {
+          "resource": "repo://crates/ygg-sandbox/src/modload.rs",
+          "version": "repo-file-v1:sha256:1c21bb282bb191e4d0c00c841f6d18782da5df53c077b9327fb110ea0f311013"
+        }
+      ]
+    },
+    {
+      "id": "claim_f395e5b9b62f4bf09a3dbce4afdcb94f",
+      "statement": "ygg-core 只持有不属于列存世界的标量状态（环境 KV 与四型值），不参与 tick 哈希；ygg-sim 完全不持有 KV。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-core/src/lib.rs",
+          "version": "repo-file-v1:sha256:c7ca0e3867c4b17b40ed55413490852d7703bf7fa291bef23b3fe0f359e97c16"
+        },
+        {
+          "resource": "repo://crates/ygg-sim/src/sim.rs",
+          "version": "repo-file-v1:sha256:ca4db5f1fb549c78a8cf18c20a999a991508cd40cc7d27c04548859e8df2778a"
+        }
+      ]
+    },
+    {
+      "id": "claim_f25f682aa20444248adf8f5e20040426",
+      "statement": "两道文档门禁分工：wiki-ver.sh 管页 id 唯一、ver 与 openwiki/ver.json 同步、页内相对链接可解析；wiki-consistency.sh 管全库链接、AGENTS.md 行数预算（160）、路由目标存在与 claims 证据闭包。",
+      "evidence": [
+        {
+          "resource": "repo://scripts/wiki-consistency.sh",
+          "version": "repo-file-v1:sha256:1b3faf2b1a61bfac71c8d8111befcf75d553e6e01082dc962e073a1e042f536a"
+        },
+        {
+          "resource": "repo://scripts/wiki-ver.sh",
+          "version": "repo-file-v1:sha256:e98c7486a2c8ccffa0d9e4937f2cf7be2ed44dee23c4b49dec42f963fc8b798b"
+        }
+      ]
+    },
+    {
+      "id": "claim_57418ee638ed46f49d8db1d1db55a3c4",
+      "statement": "新增或改名契约页必须同时更新本索引页与 AGENTS.md §3 的提示面路由表——两处都是消费者实际会读到的入口，漏一处等于页面不存在（wiki-consistency 的 broken 计数会因此非零）。",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:6bd54735da82f5301cfc4cfaaf20f264af55ac80522c335269c74e004a18b58a"
+        },
+        {
+          "resource": "repo://scripts/wiki-consistency.sh",
+          "version": "repo-file-v1:sha256:1b3faf2b1a61bfac71c8d8111befcf75d553e6e01082dc962e073a1e042f536a"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-26T17:33:41.429Z"
+  }
+}

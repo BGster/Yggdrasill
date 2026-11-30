@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "id": "crawler",
+  "version": "0.1.0",
+  "capabilities": ["world"],
+  "entry": "src/main.lua",
+  "modules": [
+    "src/actors.lua",
+    "src/commands.lua",
+    "src/fsm.lua",
+    "src/hazards.lua",
+    "src/map.lua",
+    "src/monsters.lua"
+  ],
+  "data": [
+    {
+      "id": "ygg:crawler/floor",
+      "kind": "floor",
+      "schema": "https://yggdrasill.dev/schemas/v1/floor.json",
+      "path": "data/floor.json"
+    }
+  ],
+  "schemaFiles": ["schemas/floor.json"]
+}

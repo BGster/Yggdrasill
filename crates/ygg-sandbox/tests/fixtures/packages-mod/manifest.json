@@ -1,0 +1,42 @@
+{
+  "code": [
+    {
+      "byteLength": 396,
+      "path": "src/probe.lua",
+      "sha256": "fb14c46fa53d367ff9e7c2911b1a0f2f8dc871067553ba624e54cf3f2001bd78"
+    }
+  ],
+  "entries": [
+    {
+      "byteLength": 30,
+      "id": "ygg:probe/state",
+      "kind": "probe",
+      "path": "data/probe.json",
+      "schema": "https://yggdrasill.dev/schemas/v1/probe.json",
+      "sha256": "c2a724581bffd8589c5f175a11d77d68d0da8f1482539405606766964613efdc"
+    }
+  ],
+  "packages": [
+    {
+      "files": [
+        {
+          "byteLength": 1164,
+          "path": "fixture/init.lua",
+          "sha256": "b27c639ac42c2e657ccdbef742fc3005cb728e11273451f609df8393d39e54b2"
+        },
+        {
+          "byteLength": 148,
+          "path": "fixture/pkg.json",
+          "sha256": "80fefbcdd58b3d77b12f4664aff5e2a8faac13c1df125a5ed4e181286da415ee"
+        },
+        {
+          "byteLength": 567,
+          "path": "fixture/words.lua",
+          "sha256": "697facd0f34ce90812ee48a0eee3956de070e4ca24e2c1c0bd76bda2f3f0f2e7"
+        }
+      ],
+      "id": "fixture"
+    }
+  ],
+  "schemaVersion": 1
+}

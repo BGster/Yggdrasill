@@ -1,0 +1,61 @@
+[package]
+name = "ygg-sandbox"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+# 示例目录化（r2）：子目录模块不会被自动发现为独立 example，autoexamples 保持默认值即绿。
+
+# 依赖纪律（白名单制，逐 slice 填充）：
+# - S7 填充：mlua git pin（features = ["lua54", "vendored"]；wasm32 支持未进 crates.io，
+#   pin 指向 mlua-rs/mlua，rev 锚定具体 commit）。
+# - S8 填充：ygg-core path 依赖（KV / 标量值面；燃料计量面于 S34 退役、事件层于
+#   M1-E 退役，本依赖只剩 `kv` / `value` 两个模块）。
+# - S10 填充：serde_json（pack.json / manifest 线格式）+ thiserror（LoadError；
+#   ygg-core 已有同版本依赖，本 crate 独立声明）。
+# - S11 填充：ygg-schema path 依赖（资源 manifest / 内容寻址 / 校验机器复用；
+#   **不引入 sha2**——内容寻址经 ygg-schema verify_entry，D-继承-5 双宿不变）。
+# - S12 填充：sha2（状态哈希——D-继承-5：状态哈希归 sandbox、内容寻址归 ygg-schema，
+#   ygg-core 零哈希）。
+[dependencies]
+# S8 填充：ygg-core path 依赖（KV / 标量值面；燃料计量面与事件层已于 S34 /
+# M1-E 退役，本依赖只剩 `kv` / `value` 两个模块）。
+ygg-core = { path = "../ygg-core" }
+# r3 填充：ygg-modules path 依赖（r1 `modules.rs` 的纯解析面下沉——装载器、
+# 打包与静态检查三处共用同一份判定；本 crate 对解析面做 `pub use` 全量再导出，
+# `ygg_sandbox::modules::*` 路径与语义不变）。
+ygg-modules = { path = "../ygg-modules" }
+# S7 填充：mlua git pin（features = ["lua54", "vendored"]；wasm32 支持未进 crates.io，
+# pin 指向 mlua-rs/mlua，rev 锚定具体 commit；wasm 单线程不启用 send）。
+mlua = { git = "https://github.com/mlua-rs/mlua", rev = "ff96ed786295cae96f43ef1372bd22be0fbf7866", features = [
+    "lua54",
+    "vendored",
+] }
+# S10 填充：serde_json（pack.json / manifest 线格式）+ thiserror（LoadError；
+# ygg-core 已有同版本依赖，本 crate 独立声明）。M1-E 起 stdlib 只剩版本面，
+# include_dir 嵌入随事件层退役一并移除。
+serde_json = "1"
+thiserror = "2"
+# S11 填充：ygg-schema path 依赖（资源 manifest / 内容寻址 / 校验机器复用；
+# **不引入 sha2**——内容寻址经 ygg-schema verify_entry，D-继承-5 双宿不变）。
+ygg-schema = { path = "../ygg-schema" }
+# r1-sim 填充：ygg-sim path 依赖（Tier 1 原生模拟内核的宿主注入面（M1-E 起由 `modload::Loaded` 承担））。
+# 方向单一 `ygg-sandbox → ygg-sim`（宿主是注入者、内核是提供者）；ygg-sim 零内部依赖
+# 且不引 mlua，所以这条依赖不改变本 crate 的依赖树性质（wasm 侧同样可见）。
+ygg-sim = { path = "../ygg-sim" }
+# S12 填充：sha2（状态哈希——D-继承-5：状态哈希归 sandbox、内容寻址归 ygg-schema，
+# ygg-core 零哈希；状态哈希 = SHA-256(canonical_state_bytes)，D-继承-5 归位）。
+sha2 = "0.10"
+
+# 属性测试面（S-属性-1）只在 dev-deps，且**不能**下沉到 `ygg-sim`：
+# `crates/ygg-sim/tests/determinism_scan.rs` 的 R4 守卫逐键断言 ygg-sim 的
+# `[dev-dependencies]` 键集只能是 `serde_json`——内核编译面不被测试工具污染。
+# 世界面（快照 decode / restore / 包镜像 load）的属性测试因此住在这里：
+# `tests/proptest_image.rs` 用 `ygg_sim::…` 的公开面直接驱动内核。
+#
+# `ygg-host` 进 dev-deps 是**反向**依赖（运行时方向是 ygg-host → ygg-sandbox），
+# Cargo 允许 dev-dependency 成环；它只让测试能调 `ygg_host::image::load`，
+# 不进任何绑定层的依赖树（ygg-wasm / ygg-capi 的闭包里没有它）。
+[dev-dependencies]
+proptest = "1"
+ygg-host = { path = "../ygg-host" }

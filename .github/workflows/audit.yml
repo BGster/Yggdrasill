@@ -1,0 +1,41 @@
+# 供应链周查：只报告，不阻塞 PR（口径见 openwiki/operating/build.md）。
+#
+# 为什么不做成 PR 门禁：RustSec 的告警常常来自「没有可用修复」或「只在某个
+# feature 下可达」，把它挂在 PR 上只会教人 merge 前先看脸色、再练就无视红灯
+# 的本事。周跑一次 + 结果进 job summary，人看见再决定要不要动。
+name: audit
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # 每周一 06:00 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  advisories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+
+      # cargo-audit 的 `--locked` 是必需的：不加会顺带升级自己的依赖，
+      # 同一个 commit 在不同周跑出不同的结论。
+      - name: 安装 cargo-audit
+        run: cargo install cargo-audit --locked
+
+      # `|| true` + 写 summary：有告警时 job 仍是绿的，但告警原文留在
+      # Actions 的 summary 里可点开（周报口径：只看这份）。
+      - name: cargo audit（只报告）
+        run: |
+          set -eu
+          {
+            echo '### cargo audit'
+            echo '```'
+            cargo audit || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

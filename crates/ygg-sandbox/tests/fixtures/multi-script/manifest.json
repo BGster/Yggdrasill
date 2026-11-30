@@ -1,0 +1,35 @@
+{
+  "code": [
+    {
+      "byteLength": 723,
+      "path": "src/handlers.lua",
+      "sha256": "4e7aeeec1114b27fd0d72db8de7b8bebaf747b4a3685c90539988cbfae8f9129"
+    },
+    {
+      "byteLength": 477,
+      "path": "src/shared.lua",
+      "sha256": "c2006dc6100e41dbc0e9e54939deb5bec13cdbfd16b5a10cac93a8d4bd0f19b6"
+    },
+    {
+      "byteLength": 194,
+      "path": "src/silent.lua",
+      "sha256": "01a1c5abdd8d6f1c408e3c2a2bb999120c26132785e2485bdaaede5d48e6386a"
+    },
+    {
+      "byteLength": 720,
+      "path": "src/util.lua",
+      "sha256": "a6aa603e8a67cb90f44748cf88af4b6bc4315b2283288a4f1951ac4731c1df6f"
+    }
+  ],
+  "entries": [
+    {
+      "byteLength": 28,
+      "id": "ygg:probe/state",
+      "kind": "probe",
+      "path": "data/probe.json",
+      "schema": "https://yggdrasill.dev/schemas/v1/probe.json",
+      "sha256": "04d00a61a043eb5e36f3b4df47aeb4df21e2512e947dc6a9003d824ae789ca28"
+    }
+  ],
+  "schemaVersion": 1
+}

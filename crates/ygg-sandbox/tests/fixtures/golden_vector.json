@@ -1,0 +1,5 @@
+{
+  "note": "M1-E 起的 golden 基线：装载即世界定义（事件层已退役），故 mod_source 用装载期的等价写入复现同一世界面——三个实体 hp=29/28/27、tick=0、next_entity=4。expected_state_hash 是 M1-D 事件路径下钉死的同一值（未改口径：状态哈希只覆盖世界帧，narrative / kv / math.random 从不入帧）。",
+  "mod_source": "world.component{ name = \"hp\", kind = \"i64\" }\nworld.spawn{ hp = 29 }\nworld.spawn{ hp = 28 }\nworld.spawn{ hp = 27 }\n",
+  "expected_state_hash": "cbe1619410187c76bbccb4e1ef5212657583c275909da6399f643935bae85eaa"
+}

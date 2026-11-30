@@ -1,0 +1,220 @@
+# 回归门禁：本地门禁的 CI 投影（读：openwiki/contracts/kernel/*）。
+# 内核契约见 openwiki/contracts/kernel/（world / determinism /
+# sandbox / lua-api / persistence / packaging / errors）。
+#
+# 本文件只做**校验**，不产出部署物；浏览器宿主的产物（wasm）由本地
+# `scripts/build-wasm.sh` 产出，不随仓提交。
+#
+# 覆盖口径（三个 job）：
+#   rust：fmt / clippy / MSRV 声明 / test / 文档闭包 / 参考包三件套
+#         / 协议类型零 diff / 快照字段表零 diff
+#   wasm：装 WASI SDK + wasm-bindgen → build-wasm.sh → wasm-lane.mjs
+#         → h5-decode-check.mjs → h5-reload-check.mjs → 编译 hosts/godot
+#         （不装 Godot，运行需本地）
+#   msrv：用 Cargo.toml 声明的 rust-version 实跑 cargo check ——声明是
+#         承诺，只有真编过才算数（脚本只管「各包一致」，见
+#         scripts/check-msrv.py）
+# 触发：push 到 master / develop / agent/** 功能分支、任何 PR、手动 dispatch。
+# 功能分支不再只靠本地门禁。
+#
+# 另带一条**结构守卫**（不属于 playbook `gates` 章的门禁命令）：
+# serde_json 不得开 `preserve_order`（字节键序即线格式）。
+name: check
+
+on:
+  push:
+    branches: [master, develop, "agent/**"]
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# 同 ref 只保留最新一次校验（force-push / 连推时取消旧跑，省 runner）。
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout v4.2.2（本 job 无 push，不持久化凭据）。
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      # dtolnay/rust-toolchain（moving branch stable，pin 到当时 head）。
+      # fmt/clippy 必须显式声明 components：rustup 默认 profile 不含它们。
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          components: rustfmt, clippy
+
+      # Swatinem/rust-cache v2.8.0
+      - uses: Swatinem/rust-cache@98c8021b550208e191a6a3145459bfc9fb29c4c0
+
+      - name: cargo fmt --check
+        run: cargo fmt --all -- --check
+
+      - name: cargo clippy（警告即错误）
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      # 元数据面：每个成员都必须继承 rust-version，且不得高于当前工具链。
+      - name: MSRV 声明（逐包一致 + 工具链满足）
+        run: python3 scripts/check-msrv.py
+
+      - name: cargo test（workspace）
+        run: cargo test --workspace
+
+      # 文档面：ver 账本、链接闭包、claims 证据闭包、AGENTS 行数预算。
+      # 两个脚本「发现问题」也 exit 0（口径同 dev-tools 的 *_check），故这里查 ok=1。
+      - name: 文档闭包（wiki-ver + wiki-consistency）
+        run: |
+          set -eu
+          scripts/wiki-ver.sh --check | tee /tmp/ver.txt
+          grep -q 'ok=1' /tmp/ver.txt
+          scripts/wiki-consistency.sh | tee /tmp/cons.txt
+          grep -q 'ok=1' /tmp/cons.txt
+
+      # 参考包是内核的活体契约：自测、逐 tick 金值、宿主镜像三件套。
+      - name: 参考包自测（packs/example）
+        run: |
+          cargo run -q --example selftest -p ygg-sandbox \
+            -- --mod packs/example
+
+      - name: 金值（逐 tick 哈希）
+        run: |
+          cargo run -q --example golden -p ygg-sandbox \
+            -- packs/example --check packs/example/golden.json
+
+      - name: 宿主镜像（pack.image.js）
+        run: |
+          cargo run -q --example image -p ygg-host \
+            -- packs/example --out hosts/h5/pack.image.js --check
+
+      # 热重载演示包的镜像也是产物：源码改了没重生成就红（同参考包口径）。
+      - name: 热重载演示镜像（reload-demo）
+        run: |
+          cargo run -q --example image -p ygg-host \
+            -- packs/reload-demo --out packs/reload-demo/pack.image.js --check
+
+      # 规则集（packs/crawler）：自测跑在 mock 世界上，镜像与金值同参考包口径。
+      - name: 规则集自测（packs/crawler）
+        run: |
+          cargo run -q --example selftest -p ygg-sandbox -- --mod packs/crawler
+      - name: 规则集镜像（packs/crawler）
+        run: |
+          cargo run -q --example image -p ygg-host \
+            -- packs/crawler --out packs/crawler/pack.image.js --check
+
+      # 快照布局的单一来源：内核改了字段序/宽度而 hosts/h5 的表没重生成就红。
+      - name: 快照字段表（JS + GDScript 零 diff）
+        run: |
+          cargo run -q --example snapshot_fields -p ygg-sim \
+            -- --check hosts/h5/snapshot-fields.js
+          cargo run -q --example snapshot_fields -p ygg-sim \
+            -- --check hosts/godot/project/snapshot_fields.gd
+
+      # 协议的对 TS 公开面：生成物必须与 schema 零 diff（改了 schema 忘重新生成就红）。
+      - name: 协议类型（schema → TS 零 diff）
+        run: python3 scripts/gen-ts-types.py --check
+
+      # 字节兼容的反向门禁：一旦给 serde_json 打开
+      # preserve_order，键序就不再是字典序（语义相等、
+      # 字节全变）。
+      - name: "Guard — 不得启用 preserve_order"
+        run: |
+          if cargo tree -e features --workspace |
+             grep -q 'serde_json feature "preserve_order"'; then
+            echo "::error::preserve_order breaks byte key order" >&2
+            exit 1
+          fi
+
+  # wasm 面：产物不进仓，所以必须在这里重建一次并跑双端一致。
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@98c8021b550208e191a6a3145459bfc9fb29c4c0
+
+      # vendored Lua 要走 clang + sysroot；`wasm32-wasip1/eh` 是 RUSTFLAGS
+      # 的锚点（不存在就说明装错了 SDK）。
+      - name: 安装 WASI SDK 33.0
+        run: |
+          set -eu
+          base=https://github.com/WebAssembly/wasi-sdk/releases/download
+          curl -sSL -o /tmp/wasi.tar.gz \
+            "$base/wasi-sdk-33/wasi-sdk-33.0-x86_64-linux.tar.gz"
+          sudo tar xzf /tmp/wasi.tar.gz -C /opt
+          sudo mv /opt/wasi-sdk-33.0-x86_64-linux /opt/wasi-sdk
+          test -d /opt/wasi-sdk/share/wasi-sysroot/lib/wasm32-wasip1/eh
+
+      - name: 安装 wasm-bindgen CLI（版本对齐 Cargo.lock）
+        run: |
+          set -eu
+          v=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock \
+            | sed -n 's/^version = "\(.*\)"$/\1/p' | head -1)
+          cargo install wasm-bindgen-cli --version "$v" --locked
+
+      - name: 构建 wasm 产物
+        env:
+          WASI_SDK_PATH: /opt/wasi-sdk
+        run: bash scripts/build-wasm.sh
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: 双端一致（50 tick + replay）
+        run: node scripts/wasm-lane.mjs
+
+      # 同一份规则集在 wasm 上跑满 200 tick：逐 tick 与金值相等，证明协议不绑原生。
+      - name: 规则集双端一致（crawler 200 tick）
+        run: node scripts/wasm-lane.mjs --pack packs/crawler
+
+      - name: 快照解码（hosts/h5/snapshot.js 对真实快照）
+        run: node scripts/h5-decode-check.mjs
+
+      # 热重载：世界不动（tick/hash 不变），规则换掉（hp 掉 1 → 掉 2）。
+      - name: 热重载（reload-demo）
+        run: node scripts/h5-reload-check.mjs
+
+      # Godot 宿主只编译：CI 不装引擎，运行金值要本地跑 run-godot-host.sh。
+      # 脚本比裸 build 多断言一步「产物名 == .gdextension 当前平台的条目」——
+      # 库名写错不会让构建失败，只会在引擎装载时 dlsym 失败。
+      - name: Godot 宿主能编译（库名与 .gdextension 对得上）
+        run: sh scripts/godot-lib-check.sh
+
+  # MSRV 是承诺：`rust-version` 写错不会让任何构建失败，所以这里真编一遍。
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      # 版本号必须与 Cargo.toml 的 `rust-version` 同一个（脚本不跨文件读，
+      # 由这条注释 + 下面这条断言守住一致性）。
+      - uses: dtolnay/rust-toolchain@1.89
+
+      - uses: Swatinem/rust-cache@98c8021b550208e191a6a3145459bfc9fb29c4c0
+
+      - name: 声明的 MSRV 与 job 的 toolchain 一致
+        run: |
+          declared=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)
+          active=$(rustc --version | cut -d' ' -f2)
+          echo "declared=$declared active=$active"
+          case "$active" in
+            "$declared"*) ;;
+            *) echo "::error::job 的 toolchain 与 rust-version 不一致" >&2; exit 1 ;;
+          esac
+
+      - name: cargo check（MSRV）
+        run: cargo check --workspace --all-targets

@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "entries": [
+        {
+            "id": "ygg:pkg-selftest/probe",
+            "kind": "probe",
+            "schema": "https://yggdrasill.dev/schemas/v1/probe.json",
+            "path": "data/probe.json"
+        }
+    ],
+    "schemaFiles": [
+        "schemas/probe.json"
+    ],
+    "packages": []
+}

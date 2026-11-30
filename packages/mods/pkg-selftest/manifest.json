@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "byteLength": 26,
+      "id": "ygg:pkg-selftest/probe",
+      "kind": "probe",
+      "path": "data/probe.json",
+      "schema": "https://yggdrasill.dev/schemas/v1/probe.json",
+      "sha256": "18bd7c5780e713ce443391c3e8e6309ee35378b37af272d9282bb86cc85007ae"
+    }
+  ],
+  "schemaVersion": 1
+}

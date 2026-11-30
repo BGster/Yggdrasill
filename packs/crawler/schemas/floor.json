@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yggdrasill.dev/schemas/v1/floor.json",
+  "title": "crawler floor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "width", "height", "start", "rooms", "monsters", "potions"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "width": { "type": "integer", "minimum": 1 },
+    "height": { "type": "integer", "minimum": 1 },
+    "start": { "$ref": "#/$defs/cell" },
+    "rooms": { "type": "array", "items": { "$ref": "#/$defs/room" } },
+    "monsters": { "type": "array", "items": { "$ref": "#/$defs/cell" } },
+    "potions": { "type": "array", "items": { "$ref": "#/$defs/cell" } }
+  },
+  "$defs": {
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "integer", "minimum": 0 },
+        "y": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "room": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "w", "h"],
+      "properties": {
+        "x": { "type": "integer", "minimum": 0 },
+        "y": { "type": "integer", "minimum": 0 },
+        "w": { "type": "integer", "minimum": 1 },
+        "h": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

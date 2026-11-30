@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3adb8c900d3ccc11c51509398de6d7c0f6d3480af6b6fe43659f541ff877db6e",
+  "claims": [
+    {
+      "id": "claim_bbd9bd966997458bbea62a3d5d31da8f",
+      "statement": "世界是唯一权威状态（tick、archetype 集、RNG 流表、KV）；实体是 u64 id，组件是带名字与固定宽度的列，同集实体的组件集合构成一个 archetype。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-sim/src/archetype.rs",
+          "version": "repo-file-v1:sha256:110287ecc02d760e53e38915d4ed2d72b3f372c6430018f217bf26d72807575d"
+        },
+        {
+          "resource": "repo://crates/ygg-sim/src/lib.rs",
+          "version": "repo-file-v1:sha256:1e14c0539397fa8e3f6c388d5ea5751c9f3059665b7ba916ac50f98d28760b82"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3e8c94d89464cc6abfb187755483e17",
+      "statement": "tick 是单调递增步号，dt 是宿主给出的毫秒时长且不参与物理；pending 的结构变更在 tick 边界统一落地。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-sim/src/sim.rs",
+          "version": "repo-file-v1:sha256:ca4db5f1fb549c78a8cf18c20a999a991508cd40cc7d27c04548859e8df2778a"
+        }
+      ]
+    },
+    {
+      "id": "claim_9c1ae5ef0a9047d5883fcf84c849a245",
+      "statement": "seal 封盘登记系统表与组件表，此后注册报 SEALED；系统必需声明 stage（pre/rules/post）及 reads/writes，同阶段写写冲突在 seal 时被拒。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-sandbox/src/host_api/world/install.rs",
+          "version": "repo-file-v1:sha256:83db8f53c39d4f5329a3c8df913904436a9ea9d124e827f4750a25942ebff6ff"
+        }
+      ]
+    },
+    {
+      "id": "claim_578ef37aa8a745fcb4ce106b3ac1d6c0",
+      "statement": "指令预算是单次 Lua 入口最多执行的指令数（默认 2,000,000），每次入口进入时重置，按指令计数不看墻钟。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-sandbox/src/sandbox.rs",
+          "version": "repo-file-v1:sha256:2eb6b65c4769dd5cce277cf551e48473cfef1c09521b08a0fae88e32a220bcc1"
+        }
+      ]
+    },
+    {
+      "id": "claim_3f2f668983ef4e02b3113828041073ea",
+      "statement": "协议帧是单条 JSON，用 type 字段区分 13 个线上 tag；step 一次产出 events 与 delta 两条帧。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-host/src/proto.rs",
+          "version": "repo-file-v1:sha256:a61cd2ac19cc505d0a66eb87d843b609f8ba639545db007d6d4c9d943d42dd84"
+        }
+      ]
+    },
+    {
+      "id": "claim_10fc8c630f0245f794a717e9c648e558",
+      "statement": "镜像是装载源（六键 JSON），pack_hash 是 manifest 文本的 sha256；快照是运行态二进制，二者不同。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-host/src/image.rs",
+          "version": "repo-file-v1:sha256:c662990ba9f681b3e8127b5d0af3a86728785b2dc01ae7d3fc390af9608c4408"
+        }
+      ]
+    },
+    {
+      "id": "claim_d0349feb217c4f45a03287815bfda558",
+      "statement": "会话三态 Fresh/Ready/Closed；同一世界可以换会话（Open 快照）继续。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-host/src/session.rs",
+          "version": "repo-file-v1:sha256:6115f6ac52d7e2a0c8b2779f5124a4a62b793463a6e91045cc59ff1544f8efab"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b90aef9d1634626a245fff29e3b7e52",
+      "statement": "装载序写死在 Loaded::build 里：资源表→沙箱→世界→注入→宿主面→资源面→标准库→模块→入口。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-sandbox/src/modload.rs",
+          "version": "repo-file-v1:sha256:1c21bb282bb191e4d0c00c841f6d18782da5df53c077b9327fb110ea0f311013"
+        }
+      ]
+    },
+    {
+      "id": "claim_f12962cf7a5b4404ac3f66b8b8ebdaa8",
+      "statement": "金值是固定种子下逐 tick 的 hash 列表，用来钉住确定性；哈希输入面只含 tick、组件表、archetype 内容、RNG 流与结构。",
+      "evidence": [
+        {
+          "resource": "repo://packs/example/golden.json",
+          "version": "repo-file-v1:sha256:996c8becde9a604ea1725d536e3661503a14cddb167e50a4cb3b44cacab26031"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-26T07:10:30.723Z"
+  }
+}

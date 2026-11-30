@@ -1,0 +1,45 @@
+{
+  "code": [
+    {
+      "byteLength": 3454,
+      "path": "src/actors.lua",
+      "sha256": "66202e1e7bdda7539822a29eb314a399793f7238242e80e7d268d494fed51666"
+    },
+    {
+      "byteLength": 3933,
+      "path": "src/commands.lua",
+      "sha256": "ef6d29ab642d2fdb62f86528584389c97806bdef7c08df6a32e56d68de7e184d"
+    },
+    {
+      "byteLength": 1249,
+      "path": "src/fsm.lua",
+      "sha256": "fbc8265797b1f8ad62b9c286415533524b87d905c6caf3d32573d9717b1bbb77"
+    },
+    {
+      "byteLength": 3393,
+      "path": "src/hazards.lua",
+      "sha256": "c8fcc2a2123b647a732e59aff03b9e57cf8091b856158dc09a34ce633a2053a6"
+    },
+    {
+      "byteLength": 2085,
+      "path": "src/map.lua",
+      "sha256": "1c780fd8bdebf1afe6ec930c2276c383714f8554a6f2ce8f30133c4ff9e48b2a"
+    },
+    {
+      "byteLength": 3922,
+      "path": "src/monsters.lua",
+      "sha256": "27f5f41bdde307ad793915a45a1f7bb551c4fbea31d859cc7505b9bcdea3f690"
+    }
+  ],
+  "entries": [
+    {
+      "byteLength": 485,
+      "id": "ygg:crawler/floor",
+      "kind": "floor",
+      "path": "data/floor.json",
+      "schema": "https://yggdrasill.dev/schemas/v1/floor.json",
+      "sha256": "afe5281b1da61b17cd2e22151eece16e0742ceef2b26e6aa3a9bc30fdd1c7ec7"
+    }
+  ],
+  "schemaVersion": 1
+}

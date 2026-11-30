@@ -1,0 +1,7 @@
+# cargo-fuzz 在本目录下的全部产物：目标目录、语料库、崩溃用例、覆盖率报告。
+# 语料库不入库（它由 libFuzzer 自己长出来，且随时可能含真实业务形状的字节）；
+# 需要一份可复现的起点时用 `fuzz/README.md` 里的种子命令现场生成。
+/target/
+/corpus/
+/artifacts/
+/coverage/

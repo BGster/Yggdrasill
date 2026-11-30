@@ -1,0 +1,15 @@
+[package]
+name = "ygg-godot"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# 独立 workspace：宿主随 Godot 版本走，生命周期与内核解耦（内核不感知它）。
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+godot = { version = "0.5.5", features = ["api-4-7"] }
+ygg-host = { path = "../../../crates/ygg-host" }

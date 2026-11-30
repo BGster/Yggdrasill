@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "id": "reload-demo",
+  "version": "0.1.0",
+  "capabilities": [
+    "world"
+  ],
+  "entry": "src/main.lua",
+  "modules": [],
+  "data": [],
+  "schemaFiles": []
+}

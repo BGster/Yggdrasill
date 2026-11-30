@@ -1,0 +1,59 @@
+# 夜间模糊：只报告，不阻塞 PR（口径见 openwiki/operating/build.md）。
+#
+# 五个目标各跑 60 秒。为什么不是 CI 门禁：libFuzzer 需要 nightly 与
+# sanitizer 支持，且「跑多久没崩」不是可复现的判据——把时间窗口当成
+# 通过条件，等于用运气决定 merge 能不能过。日常 PR 用 proptest 挡
+# （crates/ygg-host/tests/proptest_proto.rs、
+# crates/ygg-sandbox/tests/proptest_image.rs），这里只负责「深挖」。
+name: fuzz
+
+on:
+  schedule:
+    - cron: "0 4 * * *" # 每天 04:00 UTC
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "每个目标跑多少秒"
+        required: false
+        default: "60"
+
+permissions:
+  contents: read
+
+jobs:
+  libfuzzer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      # cargo-fuzz 的 target 需要 nightly（`-Z sanitizer`）。
+      - uses: dtolnay/rust-toolchain@nightly
+
+      - uses: Swatinem/rust-cache@98c8021b550208e191a6a3145459bfc9fb29c4c0
+
+      - name: 安装 cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+
+      # 五个目标放在同一个步骤里循环，但每个目标单独 `|| true`：
+      # 一个崩了后面的照跑，日志全部进 summary（夜里崩的栈就是第二天
+      # 早上第一手材料）。`seconds` 走 env 而不是直接插值进脚本——
+      # 那是一个用户可控字符串，插进 `run:` 就是模板注入。
+      - name: fuzz（五个目标）
+        continue-on-error: true
+        env:
+          SECONDS_BUDGET: ${{ github.event.inputs.seconds || '60' }}
+        run: |
+          set -u
+          secs="${SECONDS_BUDGET:-60}"
+          for target in snapshot_decode sim_restore proto_decode \
+            session_handle_json image_load; do
+            {
+              echo "### $target"
+              echo '```'
+              cargo +nightly fuzz run "$target" -- \
+                -max_total_time="$secs" 2>&1 || true
+              echo '```'
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+          done

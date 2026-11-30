@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3f0206bf5598c24f2424703b8ad49b6038f2334effb6bd60f1cfb942161ec031",
+  "claims": [
+    {
+      "id": "claim_2cf005104c4e4b369c893bb415030906",
+      "statement": "镜像 JSON 七个键：modSource（必填）、manifest（必填，空串=无资源）、schemas、resources、modules、chunkPaths（后四者可缺省）、capabilities（可缺省但生成物总是写：缺省=全开，显式 [] = 全关，未声明的表不装）。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-host/src/image.rs",
+          "version": "repo-file-v1:sha256:c662990ba9f681b3e8127b5d0af3a86728785b2dc01ae7d3fc390af9608c4408"
+        }
+      ]
+    },
+    {
+      "id": "claim_f1534f71537d4a2e97b1ee21bf0cad5f",
+      "statement": "manifest 为空串时走无资源路径，schemas 与 resources 被忽略，与 native 的 ModBundle::in_memory 同一口径。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-host/src/image.rs",
+          "version": "repo-file-v1:sha256:c662990ba9f681b3e8127b5d0af3a86728785b2dc01ae7d3fc390af9608c4408"
+        }
+      ]
+    },
+    {
+      "id": "claim_605094e60509417fa7bdf32608f0de77",
+      "statement": "modules 是 require 的全部可见面，键为模块路径，src/util 与 src/util.lua 等价且撞到同一模块即拒。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-host/src/image.rs",
+          "version": "repo-file-v1:sha256:c662990ba9f681b3e8127b5d0af3a86728785b2dc01ae7d3fc390af9608c4408"
+        }
+      ]
+    },
+    {
+      "id": "claim_3fc09e469d10471ab1e49a371fb6b9a5",
+      "statement": "镜像不碰磁盘，pack_hash 是 manifest 文本本身的摘要，所以同一份镜像在任何平台得到同一串，构成了「A 包存档读不进 B 包」的握手闸。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-host/src/image.rs",
+          "version": "repo-file-v1:sha256:c662990ba9f681b3e8127b5d0af3a86728785b2dc01ae7d3fc390af9608c4408"
+        },
+        {
+          "resource": "repo://crates/ygg-sandbox/src/modload.rs",
+          "version": "repo-file-v1:sha256:1c21bb282bb191e4d0c00c841f6d18782da5df53c077b9327fb110ea0f311013"
+        }
+      ]
+    },
+    {
+      "id": "claim_348fbc68260f4b7699da1b8fc3138ecf",
+      "statement": "to_image 输出规范化 JSON（键字典序、modules/chunkPaths 仅非空时写出、模块名还原为相对路径），使 load(to_image(x)) 与 to_image(load(to_image(x))) 逐字节稳定；capabilities 总是写出（含 []，固定序 world、kv），因为缺省语义与空数组相反。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-host/src/image.rs",
+          "version": "repo-file-v1:sha256:c662990ba9f681b3e8127b5d0af3a86728785b2dc01ae7d3fc390af9608c4408"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c450fe6688c4608ba28ec846648dc12",
+      "statement": "缺字段与坏字段没有猜测填充，每种都返回指名前缀的报错（镜像不是合法 JSON / 模块键不是模块路径 / schemas[i] 缺 $id / resources 不是 base64 等）。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-host/examples/image.rs",
+          "version": "repo-file-v1:sha256:2811ce680d1a73bc9a02e356f71b16c0c2dd4c04e9bfbeb12960e1cddef54dbc"
+        },
+        {
+          "resource": "repo://crates/ygg-host/src/image.rs",
+          "version": "repo-file-v1:sha256:c662990ba9f681b3e8127b5d0af3a86728785b2dc01ae7d3fc390af9608c4408"
+        }
+      ]
+    },
+    {
+      "id": "claim_ca643c1ba5eb4609847ac3d50cd0e6f6",
+      "statement": "生成物由 --example image 产出，--check 必须与 --out 联用，且以 .js 结尾时写出 ES module 常量文件。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-host/examples/image.rs",
+          "version": "repo-file-v1:sha256:2811ce680d1a73bc9a02e356f71b16c0c2dd4c04e9bfbeb12960e1cddef54dbc"
+        },
+        {
+          "resource": "repo://hosts/h5/pack.image.js",
+          "version": "repo-file-v1:sha256:cc8d81298234bafa9a5d8fbffad5a7d99c0d2503907e32437fff2b2acf9998b2"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-26T07:10:30.723Z"
+  }
+}

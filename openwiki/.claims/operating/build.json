@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:87b869f643a3cc435c9c506451c2db2c67953c63d9b79f69dafde58a91d13ab4",
+  "claims": [
+    {
+      "id": "claim_5d2e9b8870e64da39b613d6c819ccbaf",
+      "statement": "wasm 产物唯一入口是 scripts/build-wasm.sh：cargo build --target wasm32-unknown-unknown → wasm-bindgen --target web --reference-types → 重写裸 WASI 导入并注入内存绑定 → 可选 wasm-opt，末尾自动冒烟。",
+      "evidence": [
+        {
+          "resource": "repo://scripts/build-wasm.sh",
+          "version": "repo-file-v1:sha256:be02a8fa795c710af9f6391737c24408fad77cd5a68577ed884ebc0c15bc27b1"
+        }
+      ]
+    },
+    {
+      "id": "claim_df5fc7073d694379838d899bec9babe2",
+      "statement": "wasm-pack 不可用：它不透传 --reference-types，而 mlua 的异常处理模块要求该标志。",
+      "evidence": [
+        {
+          "resource": "repo://scripts/build-wasm.sh",
+          "version": "repo-file-v1:sha256:be02a8fa795c710af9f6391737c24408fad77cd5a68577ed884ebc0c15bc27b1"
+        }
+      ]
+    },
+    {
+      "id": "claim_6845a5c68c8d4362944ee503b847f3cc",
+      "statement": "crates/ygg-wasm/pkg/ 不入库（.gitignore），hosts/h5/pack.image.js 与 packs/example/golden.json 入库，因为它们是确定性基线与 --check 门禁的对比对象。",
+      "evidence": [
+        {
+          "resource": "repo://.gitignore",
+          "version": "repo-file-v1:sha256:5dc4cce3f7f349fbf95a71f2654c504fb63e3772b4e70bccb16264cd451ab816"
+        },
+        {
+          "resource": "repo://hosts/h5/pack.image.js",
+          "version": "repo-file-v1:sha256:cc8d81298234bafa9a5d8fbffad5a7d99c0d2503907e32437fff2b2acf9998b2"
+        }
+      ]
+    },
+    {
+      "id": "claim_5085e12198c149b8b29a47a1e73ef499",
+      "statement": "selftest 支持 --mod/--filter/--fixture/--packages 四个参数；参考包运行是 `cargo run -q --example selftest -p ygg-sandbox -- --mod packs/example`。",
+      "evidence": [
+        {
+          "resource": "repo://crates/ygg-sandbox/examples/selftest.rs",
+          "version": "repo-file-v1:sha256:551ad8dced320a7f15fd898ccbae684ab4a2bae1b2a3062a09f17458123cc5c7"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b845f06114a4db0b72001165eb4a050",
+      "statement": "持久化矩阵用 bash scripts/persist-matrix.sh 跑原生/wasm/墙钟三档并比对同一 hash；wasm 泳道用 node scripts/wasm-lane.mjs [--ticks N]。",
+      "evidence": [
+        {
+          "resource": "repo://scripts/persist-matrix.sh",
+          "version": "repo-file-v1:sha256:24e7bdccc4ff7a3cc8d22e7e7b1d59d93fb566034bc4f01091ad3afa1961f644"
+        }
+      ]
+    },
+    {
+      "id": "claim_84702434c05649e6bcc66c7bde9c0710",
+      "statement": "CI 两个 job：`rust`（cargo fmt --check、clippy -D warnings、cargo test --workspace，加文档闭包与参考包三件套与 preserve_order 结构守卫）与 `wasm`（WASI SDK + wasm-bindgen-cli → `scripts/build-wasm.sh` → `node scripts/wasm-lane.mjs`）。",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/check.yml",
+          "version": "repo-file-v1:sha256:7f87ccc696d72ff947cb3740e1730be35d1751f503c2575e4a86d31edf8c63ac"
+        }
+      ]
+    },
+    {
+      "id": "claim_d97239b48f284807856c710e4be184f9",
+      "statement": "CI 不跑真实浏览器泳道、10 万 tick 的 `scripts/persist-matrix.sh` 与 GPU/音频宿主面；这三样只能在本地跑，CI 绿不等于可交付。",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/check.yml",
+          "version": "repo-file-v1:sha256:7f87ccc696d72ff947cb3740e1730be35d1751f503c2575e4a86d31edf8c63ac"
+        },
+        {
+          "resource": "repo://scripts/persist-matrix.sh",
+          "version": "repo-file-v1:sha256:24e7bdccc4ff7a3cc8d22e7e7b1d59d93fb566034bc4f01091ad3afa1961f644"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-26T17:33:41.429Z"
+  }
+}

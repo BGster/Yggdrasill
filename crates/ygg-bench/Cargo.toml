@@ -1,0 +1,39 @@
+[package]
+name = "ygg-bench"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Yggdrasill 内核基准面：criterion 载体，只测量内核、不实现内核"
+
+# 依赖纪律（本次受控例外的理由同时写在根 Cargo.toml）：
+# - criterion **只能**进本 crate 的 [dev-dependencies]。放进 `ygg-sim` 的 dev-deps 或
+#   `benches/` 会拆掉 `crates/ygg-sim/tests/determinism_scan.rs` 的 R4 守卫——那条用例
+#   逐键断言 ygg-sim 的 [dependencies] 与 [dev-dependencies] 键集（dev 面只许 serde_json），
+#   守的是「内核编译面不被测试工具污染」。
+# - `default-features = false`：criterion 的默认特性会拉 `plotters`（HTML 报告）与
+#   `rayon`（并行采样），把构建时间与依赖面放大一个量级；本 crate 只要控制台数字。
+# - 运行时依赖只有三个内核 crate（bench 跑真内核、不复制逻辑）：`ygg-sim`（Tier 1
+#   世界内核）、`ygg-sandbox`（Lua 规则装载面）、`ygg-host`（ygg/1 信封与会话）。
+# 空库只承载文档：它不是 bench 入口（criterion 的入口在 benches/**，harness = false）。
+# 不让 lib 进 `cargo bench`：默认 libtest harness 会先解析 criterion 的
+# `--save-baseline` 等选项并以「Unrecognized option」失败。
+[lib]
+bench = false
+
+[dependencies]
+ygg-host = { path = "../ygg-host" }
+ygg-sandbox = { path = "../ygg-sandbox" }
+ygg-sim = { path = "../ygg-sim" }
+
+[dev-dependencies]
+criterion = { version = "0.8", default-features = false }
+
+# criterion 的两个入口都是自带的 main：harness = false 才有 `cargo bench` 的测量模式
+# （默认 libtest harness 会与 `criterion_main!` 生成的 main 冲突）。
+[[bench]]
+name = "sim"
+harness = false
+
+[[bench]]
+name = "rules"
+harness = false

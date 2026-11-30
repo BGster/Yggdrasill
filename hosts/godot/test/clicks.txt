@@ -1,0 +1,6 @@
+# 点击脚本：`select <x> <y>`（只选中，不发命令）或 `click <x> <y> <期望>`，
+# 期望是 `hash=<u64>` 或 `refused`。基线值取自 hosts/h5/README.md（两宿主同一金值）。
+select 0 0
+click 1 0 hash=4206962874467499479
+click 3 0 refused
+click 2 1 refused

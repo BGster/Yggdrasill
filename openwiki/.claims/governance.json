@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:19b77c30dafbf574863d2101c80ea3e1a551376dea7e5f23e63f90553f46a26d",
+  "claims": [
+    {
+      "id": "claim_73c7be986ad5425c95afc8bec2638a58",
+      "statement": "The ver is a version fingerprint, not an integrity proof: it blanks the token and hashes the rest, so a 6-hex prefix detects change but never proves the reader read the body.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/wiki-ver.sh",
+          "version": "repo-file-v1:sha256:e98c7486a2c8ccffa0d9e4937f2cf7be2ed44dee23c4b49dec42f963fc8b798b"
+        }
+      ]
+    },
+    {
+      "id": "claim_42e918597eff4dd6a8cc517d62c7a269",
+      "statement": "权威顺序：源码与测试 > openwiki/contracts > openwiki/operating > AGENTS.md > 其他（含生成页）；生成 index.md 只是导航投影，不进引用不改。",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:6bd54735da82f5301cfc4cfaaf20f264af55ac80522c335269c74e004a18b58a"
+        }
+      ]
+    },
+    {
+      "id": "claim_448d3e87d750430c9fa545beedda252c",
+      "statement": "ver 账本是 openwiki/ver.json（page-id 到 6 位十六进制），page-id 取自页面四行头的 id；ver 是页面文件 git blob hash 前 6 位，页面正文不写 ver 行。",
+      "evidence": [
+        {
+          "resource": "repo://scripts/wiki-ver.sh",
+          "version": "repo-file-v1:sha256:e98c7486a2c8ccffa0d9e4937f2cf7be2ed44dee23c4b49dec42f963fc8b798b"
+        }
+      ]
+    },
+    {
+      "id": "claim_5e9bb4980d584a439f05212611dec1d6",
+      "statement": "wiki-ver.sh 默认写盘、--check 只报告；输出 files/changed/missing_id/dup_id/missing_ver/broken_links/ok 三个闭包（账本、链接、id），ok=1 才允许提交。",
+      "evidence": [
+        {
+          "resource": "repo://scripts/wiki-ver.sh",
+          "version": "repo-file-v1:sha256:e98c7486a2c8ccffa0d9e4937f2cf7be2ed44dee23c4b49dec42f963fc8b798b"
+        }
+      ]
+    },
+    {
+      "id": "claim_8d3cfaf4d98749a5a5c50a07125b02e1",
+      "statement": "wiki-consistency.sh 管全库相对链接、AGENTS.md 行数预算与 claims 证据闭包（证据文件存在且 sha256 与记录一致），claims_bad>0 必须清零。",
+      "evidence": [
+        {
+          "resource": "repo://scripts/wiki-consistency.sh",
+          "version": "repo-file-v1:sha256:1b3faf2b1a61bfac71c8d8111befcf75d553e6e01082dc962e073a1e042f536a"
+        }
+      ]
+    },
+    {
+      "id": "claim_e283a8a50e5d4a0290c78490d1954eab",
+      "statement": "AGENTS.md 行数预算是 160 行（AGENTS_BUDGET），超预算的做法是下沉细节而非调高预算。",
+      "evidence": [
+        {
+          "resource": "repo://scripts/wiki-consistency.sh",
+          "version": "repo-file-v1:sha256:1b3faf2b1a61bfac71c8d8111befcf75d553e6e01082dc962e073a1e042f536a"
+        }
+      ]
+    },
+    {
+      "id": "claim_66d5a30881e44d8fa693eb0d07494084",
+      "statement": "删页必须同时清 ver.json 条目、.claims 对应文件与所有指向它的链接；只删文件不算删页。",
+      "evidence": [
+        {
+          "resource": "repo://scripts/wiki-ver.sh",
+          "version": "repo-file-v1:sha256:e98c7486a2c8ccffa0d9e4937f2cf7be2ed44dee23c4b49dec42f963fc8b798b"
+        }
+      ]
+    },
+    {
+      "id": "claim_c43f1262a0c440a7a1ad2b5f7a6d9cc8",
+      "statement": "冷启动面有硬行数预算并在每次核验里报告（`agents=<当前>/160`）：自动注入的规则面一旦膨胀，会直接摊薄它携带的每一条约束。",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:6bd54735da82f5301cfc4cfaaf20f264af55ac80522c335269c74e004a18b58a"
+        },
+        {
+          "resource": "repo://scripts/wiki-consistency.sh",
+          "version": "repo-file-v1:sha256:1b3faf2b1a61bfac71c8d8111befcf75d553e6e01082dc962e073a1e042f536a"
+        }
+      ]
+    },
+    {
+      "id": "claim_9dfe9681b9774f0d9c8de5e962f34a07",
+      "statement": "代码侧的事件日志签名核验（旧 `--attest` 模式）已随 egg / agent-seed 删除：脚本只保留三个静态闭包，仓内不再有 run 目录可核。",
+      "evidence": [
+        {
+          "resource": "repo://scripts/wiki-consistency.sh",
+          "version": "repo-file-v1:sha256:1b3faf2b1a61bfac71c8d8111befcf75d553e6e01082dc962e073a1e042f536a"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-26T17:33:41.429Z"
+  }
+}
